@@ -24,10 +24,10 @@ addEventListener('error',e=>say('열지 못했습니다: '+(e.message||'파일�
 (async()=>{
   const net=window.fetch.bind(window),base=new URL('./',document.baseURI).href;
   const get=async u=>{const r=await net(u);if(!r.ok)throw Error(u+' '+r.status);return r};
-  const index=await(await get('pack-5dc19354.json')).json();
+  const index=await(await get('pack-df325da4.json')).json();
   const size=Object.values(index).reduce((n,x)=>n+x[1],0),all=new Uint8Array(size);
   $('bar').max=size;
-  const r=(await get('pack-5dc19354.bin')).body.getReader();
+  const r=(await get('pack-df325da4.bin')).body.getReader();
   for(let at=0;;){const{done,value}=await r.read();if(done)break;all.set(value,at);at+=value.length;$('bar').value=at;say(`불러오는 중 · ${(at/1e6).toFixed(0)} / ${(size/1e6).toFixed(0)}MB`)}
   say('태어날 준비를 하는 중');
   // 그림과 소리는 한 파일에서 꺼내 준다
@@ -44,9 +44,9 @@ addEventListener('error',e=>say('열지 못했습니다: '+(e.message||'파일�
     n.buffer=heard[f];n.loop=loop;g.gain.value=volume;n.connect(g).connect(ctx.destination);
     n.at=ctx.currentTime-at;n.start(0,at);live[id]=n;n.onended=()=>{if(live[id]===n)delete live[id]};
     return true};
-  const s=document.createElement('script');s.src='boot-5dc19354.js';document.body.append(s);
+  const s=document.createElement('script');s.src='boot-df325da4.js';document.body.append(s);
 })().catch(e=>say('열지 못했습니다: '+e.message));
 addEventListener('flutter-first-frame',()=>$('wait')?.remove());
 }</script>
-<link rel="preload" as="script" href="main-5dc19354.js">
+<link rel="preload" as="script" href="main-df325da4.js">
 </body></html>
