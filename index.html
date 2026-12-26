@@ -24,10 +24,10 @@ addEventListener('error',e=>say('열지 못했습니다: '+(e.message||'파일�
 (async()=>{
   const net=window.fetch.bind(window),base=new URL('./',document.baseURI).href;
   const get=async u=>{const r=await net(u);if(!r.ok)throw Error(u+' '+r.status);return r};
-  const index=await(await get('pack-e83bef1e.json')).json();
+  const index=await(await get('pack-a055e549.json')).json();
   const size=Object.values(index).reduce((n,x)=>n+x[1],0),all=new Uint8Array(size);
   $('bar').max=size;
-  const r=(await get('pack-e83bef1e.bin')).body.getReader();
+  const r=(await get('pack-a055e549.bin')).body.getReader();
   for(let at=0;;){const{done,value}=await r.read();if(done)break;all.set(value,at);at+=value.length;$('bar').value=at;say(`불러오는 중 · ${(at/1e6).toFixed(0)} / ${(size/1e6).toFixed(0)}MB`)}
   say('태어날 준비를 하는 중');
   // 그림과 소리는 한 파일에서 꺼내 준다
@@ -36,17 +36,19 @@ addEventListener('error',e=>say('열지 못했습니다: '+(e.message||'파일�
   // 소리: 미리 풀어 두고 낸다. 첫 누름 전의 소리는 쌓아 두지 않고 버린다
   const ctx=new (window.AudioContext||window.webkitAudioContext)(),heard={},live={},from={};
   for(const k of['pointerup','touchend','keydown'])addEventListener(k,()=>{if(ctx.state!=='running')ctx.resume().catch(()=>{})},true);
-  window.soundLoad=async f=>{heard[f]??=await ctx.decodeAudioData(await find('assets/assets/'+f).arrayBuffer())};
-  window.soundStop=(id,keep)=>{const n=live[id];from[id]=keep&&n?(ctx.currentTime-n.at)%n.buffer.duration:0;if(n){n.stop();delete live[id]}};
-  window.soundPlay=(id,f,volume,loop)=>{
+  // 풀어 둔 음악은 한 곡에 50MB쯤이다: 다음 곡을 풀 때 앞 곡을 버린다
+  window.soundLoad=async f=>{if(f.endsWith('.m4a'))for(const k in heard)if(k!==f&&k.endsWith('.m4a'))delete heard[k];heard[f]??=await ctx.decodeAudioData(await find('assets/assets/'+f).arrayBuffer())};
+  window.soundStop=(id,keep)=>{const n=live[id];if(n||!keep)from[id]=keep?(ctx.currentTime-n.at)%n.buffer.duration:0;if(n){n.stop();delete live[id]}};
+  window.soundVolume=(id,v)=>{if(live[id])live[id].g.gain.value=v};
+  window.soundPlay=(id,f,volume,loop,ended)=>{
     if(ctx.state!=='running'||!heard[f])return false;
     const n=ctx.createBufferSource(),g=ctx.createGain(),at=from[id]||0;
     n.buffer=heard[f];n.loop=loop;g.gain.value=volume;n.connect(g).connect(ctx.destination);
-    n.at=ctx.currentTime-at;n.start(0,at);live[id]=n;n.onended=()=>{if(live[id]===n)delete live[id]};
+    n.g=g;n.at=ctx.currentTime-at;n.start(0,at);live[id]=n;n.onended=()=>{if(live[id]===n){delete live[id];from[id]=0;ended()}};
     return true};
-  const s=document.createElement('script');s.src='boot-e83bef1e.js';document.body.append(s);
+  const s=document.createElement('script');s.src='boot-a055e549.js';document.body.append(s);
 })().catch(e=>say('열지 못했습니다: '+e.message));
 addEventListener('flutter-first-frame',()=>$('wait')?.remove());
 }</script>
-<link rel="preload" as="script" href="main-e83bef1e.js">
+<link rel="preload" as="script" href="main-a055e549.js">
 </body></html>
