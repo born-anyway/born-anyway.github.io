@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ko"><head><base href="./"><meta charset="utf-8"><title>일단 태어났습니다</title>
+<meta name="claude:search" content="현대 한국에서 태어나 떠날 때까지 한 해씩 사는 인생 시뮬레이션 게임의 시험판. 어두운 화면의 도트 그림과 글로 된 사건에서 선택지를 고른다. 휴대폰 브라우저에서 바로 하고, 저장은 그 브라우저에만 남는다.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>:root{color-scheme:dark}html,body{margin:0;height:100%;background:#101516;color:#f0f2ee}
+#wait{position:fixed;inset:0;display:grid;place-content:center;gap:10px;text-align:center;padding:24px;font:16px/1.6 "Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all}
+#wait b{font-size:28px}#wait p{margin:0;color:#b4bfbc}#wait #note{max-width:300px;margin:0 auto;font-size:14px}progress{width:220px;height:8px;margin:8px auto;accent-color:#e9ad72}</style></head><body>
+<div id="wait"><b>일단 태어났습니다</b><p id="load">불러오는 중</p><progress id="bar" max="1" value="0" aria-label="불러온 양"></progress><p id="time"></p><p id="note"></p></div>
+<script>{
+const $=i=>document.getElementById(i);
+let kept=true;
+try{localStorage.setItem('probe','1');localStorage.removeItem('probe')}catch(e){
+  // 저장을 막은 틀에서는 이번에 여는 동안만 기억한다
+  kept=false;const m=new Map();
+  Object.defineProperty(window,'localStorage',{value:{getItem:k=>m.has(k)?m.get(k):null,setItem:(k,v)=>void m.set(k,String(v)),removeItem:k=>void m.delete(k),clear:()=>m.clear(),key:i=>[...m.keys()][i]??null,get length(){return m.size}}})
+}
+let sec=+localStorage.getItem('played_seconds')||0;
+$('note').textContent=kept?'시험판입니다. 저장은 이 브라우저에만 남고, 일주일 넘게 열지 않으면 지워질 수 있습니다.':'이 화면에서는 저장되지 않습니다. 닫으면 처음부터입니다.';
+$('time').textContent=sec<60?'소리가 나는 게임입니다. 무음 모드를 끄면 들립니다.':`지금까지 ${Math.floor(sec/60)}분 했습니다.`;
+// 화면이 보이는 동안만 센다
+setInterval(()=>{if(document.visibilityState==='visible'&&!$('wait'))localStorage.setItem('played_seconds',sec+=5)},5000);
+const say=s=>{if($('load'))$('load').textContent=s};
+addEventListener('error',e=>say('열지 못했습니다: '+(e.message||'파일을 읽지 못했습니다')),true);
+(async()=>{
+  const net=window.fetch.bind(window),base=new URL('./',document.baseURI).href;
+  const get=async u=>{const r=await net(u);if(!r.ok)throw Error(u+' '+r.status);return r};
+  const index=await(await get('pack-5dc19354.json')).json();
+  const size=Object.values(index).reduce((n,x)=>n+x[1],0),all=new Uint8Array(size);
+  $('bar').max=size;
+  const r=(await get('pack-5dc19354.bin')).body.getReader();
+  for(let at=0;;){const{done,value}=await r.read();if(done)break;all.set(value,at);at+=value.length;$('bar').value=at;say(`불러오는 중 · ${(at/1e6).toFixed(0)} / ${(size/1e6).toFixed(0)}MB`)}
+  say('태어날 준비를 하는 중');
+  // 그림과 소리는 한 파일에서 꺼내 준다
+  const find=u=>{const s=new URL(u,base).href;if(!s.startsWith(base))return;const x=index[decodeURI(s.slice(base.length)).split('?')[0]]??index[s.slice(base.length)];return x&&new Blob([all.subarray(x[0],x[0]+x[1])],{type:x[2]})};
+  window.fetch=(u,o)=>{const b=find(u?.url??String(u));return b?Promise.resolve(new Response(b,{headers:{'content-type':b.type,'content-length':b.size}})):net(u,o)};
+  // 소리: 미리 풀어 두고 낸다. 첫 누름 전의 소리는 쌓아 두지 않고 버린다
+  const ctx=new (window.AudioContext||window.webkitAudioContext)(),heard={},live={},from={};
+  for(const k of['pointerup','touchend','keydown'])addEventListener(k,()=>{if(ctx.state!=='running')ctx.resume().catch(()=>{})},true);
+  window.soundLoad=async f=>{heard[f]??=await ctx.decodeAudioData(await find('assets/assets/'+f).arrayBuffer())};
+  window.soundStop=(id,keep)=>{const n=live[id];from[id]=keep&&n?(ctx.currentTime-n.at)%n.buffer.duration:0;if(n){n.stop();delete live[id]}};
+  window.soundPlay=(id,f,volume,loop)=>{
+    if(ctx.state!=='running'||!heard[f])return false;
+    const n=ctx.createBufferSource(),g=ctx.createGain(),at=from[id]||0;
+    n.buffer=heard[f];n.loop=loop;g.gain.value=volume;n.connect(g).connect(ctx.destination);
+    n.at=ctx.currentTime-at;n.start(0,at);live[id]=n;n.onended=()=>{if(live[id]===n)delete live[id]};
+    return true};
+  const s=document.createElement('script');s.src='boot-5dc19354.js';document.body.append(s);
+})().catch(e=>say('열지 못했습니다: '+e.message));
+addEventListener('flutter-first-frame',()=>$('wait')?.remove());
+}</script>
+<link rel="preload" as="script" href="main-5dc19354.js">
+</body></html>
