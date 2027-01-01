@@ -24,14 +24,14 @@ addEventListener('error',e=>say('열지 못했습니다: '+(e.message||'파일�
 (async()=>{
   const net=window.fetch.bind(window),base=new URL('./',document.baseURI).href;
   const get=async u=>{const r=await net(u);if(!r.ok)throw Error(u+' '+r.status);return r};
-  const index=await(await get('pack-328c2197.json')).json();
+  const index=await(await get('pack-cbbe7869.json')).json();
   const size=Object.values(index).reduce((n,x)=>n+x[1],0),all=new Uint8Array(size);
-  $('bar').max=10966961;
-  // 앞쪽(10966961)까지 받으면 켜고, 나머지는 노는 동안 받는다. 아직 안 온 것을 찾으면 올 때까지 기다리게 한다
+  $('bar').max=10967085;
+  // 앞쪽(10967085)까지 받으면 켜고, 나머지는 노는 동안 받는다. 아직 안 온 것을 찾으면 올 때까지 기다리게 한다
   let at=0;const waits=[];
   const here=end=>at>=end?Promise.resolve():new Promise(ok=>waits.push([end,ok]));
   const pull=async()=>{
-    const r=(await get('pack-328c2197.bin')).body.getReader();
+    const r=(await get('pack-cbbe7869.bin')).body.getReader();
     for(let p=0;;){
       const{done,value}=await r.read();
       if(done){if(p<size)throw Error('받다가 끊겼습니다');return}
@@ -39,11 +39,11 @@ addEventListener('error',e=>say('열지 못했습니다: '+(e.message||'파일�
       if(p<=at)continue;
       at=p;
       for(let i=waits.length;i--;)if(waits[i][0]<=at)waits.splice(i,1)[0][1]();
-      if(at<10966961){$('bar').value=at;say(`불러오는 중 · ${(at/1e6).toFixed(1)} / ${(10966961/1e6).toFixed(1)}MB`)}
+      if(at<10967085){$('bar').value=at;say(`불러오는 중 · ${(at/1e6).toFixed(1)} / ${(10967085/1e6).toFixed(1)}MB`)}
     }};
   // 끊기면 처음부터 다시 받는다. 켜기 전에는 세 번까지만
-  (async()=>{for(let n=1;;n++)try{return await pull()}catch(e){if(at<10966961&&n>3){say('열지 못했습니다: '+e.message);return}await new Promise(ok=>setTimeout(ok,Math.min(n,10)*1000))}})();
-  await here(10966961);
+  (async()=>{for(let n=1;;n++)try{return await pull()}catch(e){if(at<10967085&&n>3){say('열지 못했습니다: '+e.message);return}await new Promise(ok=>setTimeout(ok,Math.min(n,10)*1000))}})();
+  await here(10967085);
   say('태어날 준비를 하는 중');
   // 그림과 소리는 한 파일에서 꺼내 준다
   const find=u=>{const s=new URL(u,base).href;if(!s.startsWith(base))return;const x=index[decodeURI(s.slice(base.length)).split('?')[0]]??index[s.slice(base.length)];return x&&here(x[0]+x[1]).then(()=>new Blob([all.subarray(x[0],x[0]+x[1])],{type:x[2]}))};
@@ -69,9 +69,9 @@ addEventListener('error',e=>say('열지 못했습니다: '+(e.message||'파일�
     const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);return true};
   window.fileOpen=()=>new Promise((ok,no)=>{const i=document.createElement('input');i.type='file';
     i.onchange=()=>i.files[0]?i.files[0].slice(0,33554432).text().then(ok,no):ok(null);i.oncancel=()=>ok(null);i.click()});
-  const s=document.createElement('script');s.src='boot-328c2197.js';document.body.append(s);
+  const s=document.createElement('script');s.src='boot-cbbe7869.js';document.body.append(s);
 })().catch(e=>say('열지 못했습니다: '+e.message));
 addEventListener('flutter-first-frame',()=>$('wait')?.remove());
 }</script>
-<link rel="preload" as="script" href="main-328c2197.js">
+<link rel="preload" as="script" href="main-cbbe7869.js">
 </body></html>
